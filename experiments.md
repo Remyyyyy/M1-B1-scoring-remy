@@ -12,31 +12,26 @@
 
 ## exp_001 — RF par défaut
 
-- **Date** (facultative) : YYYY-MM-DD HH:MM
+- **Date** (facultative) : 2026-12-01 14:06 (UTC)
 - **Configuration** : default
-- **Hyperparamètres** : tous par défaut, `n_jobs=-1`, `random_state=42`
+- **Hyperparamètres** : `RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)` (le reste par défaut de scikit-learn)
 - **Test interne** :
-  - F1 macro : …
-  - ROC-AUC : …
-- **Verdict** : …
+  - F1 macro : 0.5137
+  - ROC-AUC : 0.7157
+- **Verdict** : écarté : bat le Dummy (F1 macro 0.449, ROC-AUC 0.5), mais reste en dessous de exp_002 sur les deux métriques.
 
 ---
 
-## exp_002 — RF balanced (TODO — remplis avec ta config)
+## exp_002 — RF balanced
 
-- **Date** (facultative) :
-- **Configuration** :
-- **Hyperparamètres** :
+- **Date** (facultative) : 2026-12-01 14:06 (UTC)
+- **Configuration** : balanced
+- **Hyperparamètres** : `RandomForestClassifier(n_estimators=200, max_depth=10, min_samples_leaf=10, class_weight="balanced", random_state=42, n_jobs=-1)`
 - **Test interne** :
-  - F1 macro :
-  - ROC-AUC :
-- **Verdict** :
+  - F1 macro : 0.6154
+  - ROC-AUC : 0.7445
+- **Verdict** : retenu : meilleur F1 macro (+10 points vs exp_001) et meilleur ROC-AUC (+3 points), surtout grâce à `class_weight="balanced"`.
 
----
-
-## exp_003 — (TODO — ta variante ou mission étoile ⭐ si tu y vas)
-
-- ...
 
 ---
 
@@ -50,23 +45,66 @@
 ### Sortie console complète de `python src/evaluate.py --update-meta`
 
 ```text
-(colle ici)
+{
+  "f1_macro": 0.6106,
+  "f1_default": 0.4349,
+  "roc_auc": 0.7346,
+  "confusion_matrix": [
+    [
+      3423,
+      1474
+    ],
+    [
+      387,
+      716
+    ]
+  ],
+  "classification_report": {
+    "Remboursé": {
+      "precision": 0.8984251968503937,
+      "recall": 0.6989993873800285,
+      "f1-score": 0.7862639255771219,
+      "support": 4897.0
+    },
+    "Défaut": {
+      "precision": 0.3269406392694064,
+      "recall": 0.6491387126019945,
+      "f1-score": 0.4348618281202551,
+      "support": 1103.0
+    },
+    "accuracy": 0.6898333333333333,
+    "macro avg": {
+      "precision": 0.6126829180599,
+      "recall": 0.6740690499910116,
+      "f1-score": 0.6105628768486885,
+      "support": 6000.0
+    },
+    "weighted avg": {
+      "precision": 0.7933672856817555,
+      "recall": 0.6898333333333333,
+      "f1-score": 0.7216645066613012,
+      "support": 6000.0
+    }
+  }
+}
+
+Updated models/pyrenex_risk_v2.json with metrics_holdout.
 ```
 
-- **Date** : YYYY-MM-DD HH:MM
-- **Expérience retenue** : exp_NNN
+- **Date** : 2026-12-02 09:10
+- **Expérience retenue** : exp_002
 - **Modèle persisté** : `models/pyrenex_risk_v2.joblib`
-- **Données holdout** : `data/lending_club_holdout.csv` (sha256 …, n=…)
+- **Données holdout** : `data/lending_club_holdout.csv` (sha256=b5ca9339a6ddc4303b73e7b7529329de44e1bcfe72371639eb3d4a8a6209fc77 , n=6000)
 - **Métriques** :
-  - F1 macro : …
-  - F1 défaut : …
-  - ROC-AUC : …
-  - Recall défaut : …
+  - F1 macro : 0,6106
+  - F1 défaut : 0,4349
+  - ROC-AUC : 0,7346
+  - Recall défaut : 0,6491
 - **Matrice de confusion** :
 
 |  | Pred Fully Paid | Pred Charged Off |
 |---|---|---|
-| **Vrai Fully Paid** | … | … |
-| **Vrai Charged Off** | … | … |
+| **Vrai Fully Paid** | 3423  | 1474 |
+| **Vrai Charged Off** | 387 | 716 |
 
 - **Comparaison baseline 2017** : (cf. `verdict.md`)
