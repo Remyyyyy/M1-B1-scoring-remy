@@ -105,6 +105,41 @@ Tu les obtiens sans travail supplémentaire.
    python -c "import hashlib, pathlib; p = pathlib.Path('models/pyrenex_risk_v2.joblib'); print(p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest())"
    ```
 
+### Mes preuves
+
+**Reproduire l'entraînement**
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python src/train.py --config balanced
+```
+
+**1. Tableau de métriques**
+
+| Métrique | baseline 2017 (test 2017, chiffres de son README) | v2 (holdout) | Variation |
+|---|---|---|---|
+| F1 macro | 0.5018 | 0.6106 | +0.1088 |
+| ROC-AUC | 0.7296 | 0.7346 | +0.0050 |
+| Rappel défaut | 0.05 | 0.6491 | +0.60 |
+| Précision défaut | 0.61 | 0.3269 | −0.28 |
+
+Les deux jeux diffèrent : la comparaison est indicative.
+
+**2. Contract test**
+```text
+Contract test OK — shapes valides, probas dans [0,1], stabilité confirmée.
+Robustesse OK — modalités inconnues, valeurs manquantes et colonnes dans le désordre acceptées.
+Anti-fuite OK — cible hors des features, prétraitement appris sur le train interne seul.
+```
+
+- `check_raw_input_robustness` : protège contre des données imparfaites et donc un potentiel crash du modèle
+- `check_no_leakage` : protège contre la fuite de données, le modèle n'a rien vu du test pendant le train, donc ses scores ne sont pas gonflés
+
+**3. Taille et sha256 du modèle committé**
+```text
+3441430 53977caf70ba98417aaa7e85acb549c1cb22ca49423ead273380bd28cea79dca
+```
+
 ---
 
 ## ✅ Checklist de rendu
