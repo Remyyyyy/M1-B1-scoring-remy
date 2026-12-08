@@ -34,9 +34,8 @@ Avec v2, Pyrenex détecte 716 défauts sur 1103, contre environ 55 avec le modè
 
 - Vérifier que le **schéma d'entrée** en production correspond exactement
   au schéma d'entraînement (cf. `pyrenex_risk_v2.json` → `feature_columns`)
-- **Arbitrer le seuil de décision** avec l'équipe crédit : le seuil actuel (0,5)
-  produit environ 2 fausses alertes par défaut détecté. L'arbitrage n'a pas
-  encore eu lieu, il reste à faire (prévu en M1-B2).
+
+- Seuil de décision fixé à 0,5 après arbitrage coût 5:1 (cf. section « Seuil »).
 - Mettre en place un **monitoring** dès le déploiement (cf. M5/M6) : les données
   ont déjà changé entre 2017 et 2025 (taux de défaut de ~15 % à 18,4 %,
   apparition de valeurs manquantes).
@@ -61,4 +60,8 @@ F1 macro passe de 0,50 à 0,61, principalement grâce à `class_weight="balanced
 > repo M1-B2) : 5 lignes. Seuil retenu et pourquoi (coût 5:1), ce qu'il coûte
 > en refus, ce qu'a donné le holdout, ce que l'accuracy cache ici.
 
-…
+- **Seuil retenu : 0,5**, choisi sur le test interne. Avec un coût de 5 pour un défaut raté et de 1 pour un bon client refusé, c'est le seuil le moins coûteux (2 715, contre 2 911 à 0,3, 3 877 à 0,7 et 4 415 en acceptant tout le monde).
+- **Ce qu'il coûte en refus** : 1 708 prêts refusés sur 4 800 (36 %) au test interne, dont 1 140 bons clients refusés à tort, pour 568 défauts évités sur 883.
+- **Holdout** (évalué une seule fois, à la tâche 5, au même seuil 0,5) : rappel défaut 0,649 et précision défaut 0,327, contre 0,643 et 0,333 au test interne, avec 36,5 % de refus. Le seuil tient sur des données jamais vues.
+- **Ce que l'accuracy cache** : la règle « tout accepter » obtient 0,816 d'accuracy contre 0,697 pour le modèle, alors qu'elle ne détecte aucun défaut. Avec 81,6 % de bons clients, l'accuracy récompense le fait d'ignorer les défauts, qui sont pourtant les erreurs les plus chères.
+- **Conclusion** : on garde 0,5 en production. Le seuil est à revoir avec l'équipe crédit si le ratio de coût 5:1 change.
